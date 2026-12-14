@@ -36,7 +36,7 @@ if (상태 === "완료") return "성공";
 [Releases](../../releases) 에서 기본 네 스타일(Regular·Bold·Italic·BoldItalic)은 `JetBatangNF-basic.zip` 으로 받으세요.
 다른 굵기도 쓰려면 열여섯 종을 담은 `JetBatangNF-all.zip` 이나 원하는 낱개 `ttf` 를 받으면 돼요.
 설치한 뒤 터미널에서 글꼴 이름을 `JetBatang NF` 로 지정하면 돼요. 저장소에는 설치할 글꼴 파일이 없어요.
-설치한 판은 글꼴 정보의 버전(`Version 1.9.1`)이 릴리스 태그와 같은지로 확인하세요. v1.4.0 이하는 버전이 비어 있어요.
+설치한 판이 맞는지는 글꼴 정보의 버전(`Version 1.9.1`)이 릴리스 태그와 같은지 보고 확인하세요. v1.4.0 이하는 버전이 비어 있어요.
 릴리스에 `SHA256SUMS` 가 있으면 받은 파일이 있는 폴더에서 파일이 온전한지 확인할 수 있어요. 파일마다 `OK` 가
 나오면 돼요.
 
@@ -50,19 +50,19 @@ Get-Content SHA256SUMS | ForEach-Object { $hash, $name = $_ -split '  ', 2; if (
 
 **Windows**
 
-Windows Terminal 에서는 받은 `ttf` 를 선택해 우클릭 → **모든 사용자용으로 설치** 를 권장해요.
-관리자 승인이 필요해요. 사용자 전용 글꼴 설치에는
-[Windows 의 알려진 글꼴 처리 문제](https://github.com/microsoft/terminal/issues/19707)가 있어서,
+Windows Terminal 에서는 받은 `ttf` 를 선택하고 우클릭 메뉴의 **모든 사용자용으로 설치** 로 설치하길 권장해요.
+관리자 승인이 필요해요. 사용자 전용으로 설치하면
+[Windows 의 알려진 글꼴 처리 문제](https://github.com/microsoft/terminal/issues/19707) 때문에
 글꼴 파일을 읽지 못하거나 Terminal 이 종료될 수 있어요. 이미 현재 사용자용으로 설치했다면 기존
 JetBatang NF 를 먼저 제거해 같은 글꼴이 두 위치에 중복 등록되지 않게 하세요.
 
-스크립트도 **모든 사용자용 설치와 기존 설치 업데이트**를 지원해요. 기존 등록이 있으면 그 범위를 그대로 유지하고,
+스크립트도 모든 사용자용 설치와 기존 설치 업데이트를 지원해요. 기존 등록이 있으면 그 범위를 유지하고,
 모든 사용자용이면 관리자 PowerShell 이 필요해요. 권한이 없다고 사용자 전용으로 대신 설치하지 않아요.
-처음 설치할 때 인자가 없으면 현재 사용자용이며, Windows Terminal 에서는 관리자 PowerShell 의 `-AllUsers` 를 권해요.
+처음 설치할 때 인자를 주지 않으면 현재 사용자용으로 설치해요. Windows Terminal 에서 쓰려면 관리자 PowerShell 에서 `-AllUsers` 를 붙여 설치하길 권해요.
 두 범위에 중복 등록돼 있거나 같은 스타일이 서로 다른 파일을 가리키면 변경하지 않고 먼저 정리하라고 알려줘요.
 
 `JetBatangNF-basic.zip` 이나 `JetBatangNF-all.zip` 을 풀고 실행하세요. 한두 종만 받았다면 `install-windows.ps1` 도
-같은 폴더에 두세요. 스크립트 옆의 `JetBatangNF-*.ttf` 를 먼저 보고 없으면 `fonts/` 에서 찾아요. 저장소에서 새 빌드를
+같은 폴더에 두세요. 스크립트는 같은 폴더의 `JetBatangNF-*.ttf` 를 먼저 찾고, 없으면 `fonts/` 에서 찾아요. 저장소에서 새 빌드를
 설치할 때 루트에 같은 이름의 예전 TTF 가 있으면 다른 폴더로 옮겨 주세요.
 
 ```powershell
@@ -74,10 +74,10 @@ powershell -ExecutionPolicy Bypass -File install-windows.ps1
 powershell -ExecutionPolicy Bypass -File install-windows.ps1 -WhatIf
 ```
 
-사용 중인 파일을 억지로 덮어쓰지 않고, 내용 해시를 붙인 새 파일명으로 기존 등록의 경로를 바꿔요. 이전 파일과
-백업은 복원과 실행 중인 앱을 위해 남기므로 업데이트할수록 디스크 사용량이 늘 수 있어요. 사용자용 백업은
-`%LOCALAPPDATA%\JetBatangNF\Backups`, 모든 사용자용은 `%ProgramData%\JetBatangNF\Backups` 에 남고 경로를 출력해요.
-변경 중 실패하면 이전 상태로 자동 복구하고, `-Rollback` 으로 특정 백업 상태를 직접 복원할 수도 있어요.
+스크립트는 사용 중인 파일을 억지로 덮어쓰지 않고, 내용 해시를 붙인 새 파일명으로 기존 등록의 경로를 바꿔요. 이전 파일과
+백업은 복원과 실행 중인 앱을 위해 남겨 두기 때문에, 업데이트할수록 디스크를 더 차지할 수 있어요. 백업은 사용자용이면
+`%LOCALAPPDATA%\JetBatangNF\Backups`, 모든 사용자용이면 `%ProgramData%\JetBatangNF\Backups` 에 남고, 스크립트가 그 경로를 출력해요.
+바꾸는 도중 실패하면 이전 상태로 자동 복구해요. `-Rollback` 으로 특정 백업 상태를 직접 복원할 수도 있어요.
 
 ```powershell
 # 제거도 실제 등록된 파일 경로와 설치 범위를 사용
@@ -86,21 +86,21 @@ powershell -ExecutionPolicy Bypass -File install-windows.ps1 -Uninstall
 powershell -ExecutionPolicy Bypass -File install-windows.ps1 -Rollback "C:\ProgramData\JetBatangNF\Backups\백업폴더"
 ```
 
-제거할 파일이 사용 중이면 등록을 먼저 제거하고 남은 경로를 알려줘요. 앱을 닫은 뒤 그 파일만 지우면 돼요.
+제거할 파일이 사용 중이면 등록만 먼저 제거하고, 남은 파일의 경로를 알려줘요. 앱을 닫은 뒤 그 파일만 지우면 돼요.
 스크립트는 프로그램을 강제로 종료하거나 재부팅을 예약하지 않아요.
 
 설치가 끝나면 터미널을 완전히 종료한 뒤 다시 열어 주세요. WPF 앱에서 글꼴 가족 목록을 읽을 때
-`FileNotFoundException` 이 나면 조회 중 파일을 찾지 못한 것이지, 글꼴 파일이 불량이라는 뜻은
+`FileNotFoundException` 이 나면 조회하다가 파일을 찾지 못했다는 뜻이에요. 글꼴 파일이 불량이라는 뜻은
 아니에요. 등록된 글꼴의 경로와 중복 설치 여부를 확인하세요.
 
 파일 복사와 레지스트리 등록만 하는 설치 방식은 쓰지 마세요. 탐색기의 글꼴 설치 기능이나 위
 스크립트로 글꼴을 등록해야 실행 중인 세션에도 설치 사실을 알릴 수 있어요.
 
-**Linux** — `~/.local/share/fonts/` 에 넣고 `fc-cache -fv`
+**Linux** 에서는 `~/.local/share/fonts/` 에 넣고 `fc-cache -fv` 를 실행하세요.
 
-**macOS** — `~/Library/Fonts/` 에 넣기
+**macOS** 에서는 `~/Library/Fonts/` 에 넣으세요.
 
-**WSL** — Windows Terminal 이나 Windows 판 VS Code 로 WSL 을 쓰면 글꼴은 **Windows 쪽**에 설치하세요.
+**WSL** 을 Windows Terminal 이나 Windows 판 VS Code 로 쓴다면 글꼴은 **Windows 쪽**에 설치하세요.
 WSL 의 `~/.local/share/fonts/` 에만 넣어도 Windows 프로그램에는 보이지 않아요. WSL 안에서 실행하는
 Linux GUI 프로그램에 쓸 때만 위 Linux 설치 방법을 따라요.
 
@@ -140,9 +140,9 @@ Regular·Italic·Bold·Bold Italic 네 칸만 있는 앱에서는 아래 가족 
 RIDIBatang 은 세로획 81 짜리 한 굵기밖에 없어요. 그래서 한글 세로획이 같은 굵기 라틴의 0.9 배쯤
 (Regular 의 81 : 90) 되도록 굵기마다 한글 획을 불리거나 깎아요. Medium 부터는 한글 외곽선을 여덟
 방향으로 겹쳐 획을 불린 다음, 겹친 외곽선을 하나로 합쳐요. 옮기는 거리보다 작은 `〃` 의 뾰족한 끝 같은
-곳은 여덟 방향 복사본이 다 덮지 못해서, 그런 글자는 원래 자리에도 겹쳐요. Light 부터 가는 쪽은 원래
-자리와 여덟 방향으로 옮긴 외곽선이 모두 겹치는 곳만 남겨 획을 깎아요. 양은 가로 방향을 기준으로 잡고,
-세로 방향은 불릴 때 0.4 배, 깎을 때 0.8 배를 줘요. RIDIBatang 은 가로획(67)과 세로획(81)의 차이가
+곳은 여덟 방향 복사본이 다 덮지 못해서, 그런 글자는 원래 자리에도 겹쳐요. Light 와 그보다 가는 굵기는 원래
+자리와 여덟 방향으로 옮긴 외곽선이 모두 겹치는 곳만 남겨 획을 깎아요. 불리거나 깎는 양은 가로 방향을 기준으로 잡아요.
+세로 방향은 불릴 때 그 0.4 배, 깎을 때 0.8 배예요. RIDIBatang 은 가로획(67)과 세로획(81)의 차이가
 작아서, 가로획을 덜 깎으면 Thin 에서 가로획이 세로획보다 굵어져요. 깎다가 가는 획이 끊기거나 사라지는
 `㎡ 『 ぁ` 같은 글자는 끊기지 않는 데까지 1/16 씩 덜 깎아요. 다만 `『` 처럼 원래 획이 가는 글자는 획이 실처럼
 남지 않게, 세로획을 다 깎았을 때보다 눈에 띄게 옅어지기 전에 멈춰요.
@@ -185,9 +185,9 @@ RIDIBatang 에는 장음부호 `ー`(`U+30FC`) 가 없어요. 그대로 두면 `
 골라요. 옴 기호(`U+2126`)·옹스트롬 기호(`U+212B`)·`―`(`U+2015`) 는 베이스의 `Ω` `Å` `—` 를 그대로
 써요. 같은 파일의 `BASE_ALIASES` 에 있어요.
 굵은 판에서는 줄인 비율만큼 덜 불려요. 그래도 `⑫` 의 숫자가 원에 붙거나 `⑧` 의 속공간이 막히면
-더 덜 불려서, 획 사이가 1 단위보다 좁아지지 않고 속공간도 Regular 와 하나하나 같아요. `⑬ ⒀` 은
+더 덜 불려서, 획 사이가 1 단위보다 좁아지지 않고 속공간도 글자마다 Regular 와 같아요. `⑬ ⒀` 은
 ExtraBold 에서 조금만 불려도 숫자가 원에 붙어서 Regular 굵기 그대로예요. 가는 판에서는 깎지 않아요.
-줄여 넣어 획이 이미 Light 라틴보다 가늘어서, 한글만큼 깎으면 Thin 에서 `①` 의 원이 거의 사라져요.
+줄여 넣은 탓에 획이 이미 Light 라틴보다 가늘어서, 한글만큼 깎으면 Thin 에서 `①` 의 원이 거의 사라져요.
 
 탁음 가나 `ゔ ヷ ヸ ヹ ヺ` 도 RIDIBatang 에 없어요. `ヴ` 에서 탁점 두 획을 떼어 `う ワ ヰ ヱ ヲ` 에
 얹어 만들어요. 탁점 자리를 내려고 청음 글자를 `ヴ` 가 `ウ` 를 옮긴 만큼 옮겨요. `jetbatang/kana.py` 의 `VOICED` 에 있어요.
@@ -197,8 +197,8 @@ ExtraBold 에서 조금만 불려도 숫자가 원에 붙어서 Regular 굵기 �
 `SPACING_MARKS` 에 있어요.
 
 macOS 파일 이름처럼 NFD 로 분리된 `한글` 과 `が` `ぱ` 도 지원해요. 자모와 결합점에
-글리프가 있어 앱이 글자별로 글꼴을 고를 때 다른 글꼴로 넘어가지 않고, OpenType `ccmp` 로 기존
-완성형 `한글` `が` `ぱ` 글리프에 조합해 같은 모양과 두 칸 폭으로 그려요. 현대 한글 11,172음절의
+글리프가 있어서, 앱이 글자마다 글꼴을 고를 때 다른 글꼴로 넘어가지 않아요. OpenType `ccmp` 로 기존
+완성형 `한글` `が` `ぱ` 글리프에 조합해, 완성형과 같은 모양과 두 칸 폭으로 그려요. 현대 한글 11,172음절의
 NFD 를 지원하고, 호환 자모 `ㄱㅏ` 는 조합하지 않아요. 원본의 라틴 리거처·조합 기능은 유지해요.
 
 베이스의 `⚡`(`U+26A1`) `﹢`(`U+FE62`) 는 터미널이 2칸으로 세는데 1칸 폭으로 그려져 있어요.
@@ -220,8 +220,8 @@ NFD 를 지원하고, 호환 자모 `ㄱㅏ` 는 조합하지 않아요. 원본�
 - 가나 중 `ゝ ゞ ヽ ヾ ゟ ゠ ヿ` 일곱 자가 빠져 있어요. RIDIBatang 에 만들 재료가 되는 글자가 없어요.
 - 옛한글 자모는 지원하지 않아요. NFD 조합에는 OpenType 조합을 처리하는 렌더러가 필요해요.
   글자를 하나씩 따로 그리는 앱에서는 글꼴만으로 자모를 완성형으로 묶을 수 없어요.
-- KS X 1001 의 라틴 글자 `Ĳ ĳ ⁿ ː` 는 넣지 않았어요. 명조로 그리면 베이스 라틴 옆에서 튀어서,
-  터미널이 다른 글꼴로 그려요.
+- KS X 1001 의 라틴 글자 `Ĳ ĳ ⁿ ː` 는 명조로 그리면 베이스 라틴 옆에서 튀어서 넣지 않았어요.
+  이 글자들은 터미널이 다른 글꼴로 그려요.
 - 라틴·숫자·괘선은 JetBrains Mono 의 힌팅을 그대로 쓰지만, 한글·가나와 RIDIBatang 에서 가져온 기호,
   Nerd Font 아이콘에는 힌팅이 없어요. 그래서 힌팅을 쓰는 환경(Windows 등)에서 작은 크기로 보면
   한글이 라틴보다 흐릿하고, 명조 특유의 획 대비가 뭉개져요.
@@ -328,9 +328,9 @@ VERSION=1.9.1 NERD_FAMILY=JetBrainsMono BASE_PREFIX=JetBrainsMonoNerdFontMono ./
 글꼴 고유 ID(`nameID 3`)에는 판·제조사 ID·PostScript 이름을 함께 적어 같은 스타일의 서로 다른 판을 구별해요.
 제조사 ID(`OS/2.achVendID`)는 원본 JetBrains의 `JB`를 물려받지 않고, 등록한 제조사 ID가 없다는 뜻의 `NONE`으로 적어요.
 
-열여섯 종이 모두 만들어지면 `build.sh` 가 어느 코드(`build.py`·`build.sh`·`requirements.txt`·`jetbatang/*.py`)와
-RIDIBatang 원본(`sources/RIDIBatang.otf`), 어느 판의 라이브러리, 어느 기준 시각(`source_date_epoch`)으로 만든 어느
-파일인지 `fonts/build-info.json` 에 적어요.
+열여섯 종이 모두 만들어지면 `build.sh` 가 `fonts/build-info.json` 에 빌드 기록을 남겨요.
+기록에는 어느 코드(`build.py`·`build.sh`·`requirements.txt`·`jetbatang/*.py`)와 RIDIBatang 원본(`sources/RIDIBatang.otf`),
+어느 판의 라이브러리, 어느 기준 시각(`source_date_epoch`)으로 어떤 파일을 만들었는지 적혀요.
 `OUT_DIR` 를 지정했다면 그 폴더에 남겨요. 코드와 원본은 빌드를 시작할 때 잡아 두고,
 빌드하는 동안 바뀌었으면 기록하지 않아요. 회귀 검사는 이 기록으로 `fonts/` 가 지금 코드와 원본으로 끝까지 만든
 것인지 확인해요. 기록이 없으면(예전 `build.sh` 로 만들었거나 빌드가 중간에 멈췄으면) 이 검사가 실패하니,
@@ -365,11 +365,11 @@ PR 과 `main` 푸시에서는 `.github/workflows/ci.yml` 이 셸 스크립트 �
 [SIL Open Font License 1.1](LICENSE). 라틴 글자를 가져온 JetBrains Mono 와 한글을 가져온 RIDIBatang 이 이 라이선스예요.
 `sources/RIDIBatang.otf` 는 빌드에 쓰려고 RIDIBatang 원본을 고치지 않고 넣어 둔 파일로, 같은 라이선스를 따라요.
 
-아이콘은 Nerd Fonts 가 여러 아이콘 묶음에서 가져와 글꼴 크기에 맞춘 것을 베이스 글꼴에서 가져왔어요. 그래서 아이콘은
-묶음마다 원래 라이선스를 따라요. Codicons·Font Awesome 은 출처를 밝혀야 하는 CC BY 4.0, MaterialDesign 은
+아이콘은 베이스 글꼴에서 가져왔어요. 베이스 글꼴의 아이콘은 Nerd Fonts 가 여러 아이콘 묶음에서 가져와 글꼴 크기에
+맞춘 거예요. 그래서 아이콘은 묶음마다 원래 라이선스를 따라요. Codicons·Font Awesome 은 출처를 밝혀야 하는 CC BY 4.0, MaterialDesign 은
 Apache 2.0 이고, 나머지는 MIT·OFL 1.1·Unlicense 예요. 묶음마다의 판·라이선스·출처는 [LICENSE](LICENSE) 에 적어 두었고,
 `LICENSE` 는 릴리스 ZIP 에도 들어가요.
 
-- **JetBrains Mono** — Copyright 2020 The JetBrains Mono Project Authors
-- **Nerd Fonts** — Ryan L McIntyre and contributors
-- **RIDIBatang** — Copyright (c) 2019 RIDI & Sandoll, 산돌 디자인
+- **JetBrains Mono**, Copyright 2020 The JetBrains Mono Project Authors
+- **Nerd Fonts**, Ryan L McIntyre and contributors
+- **RIDIBatang**, Copyright (c) 2019 RIDI & Sandoll, 산돌 디자인
