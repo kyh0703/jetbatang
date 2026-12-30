@@ -18,6 +18,7 @@ def parse_args():
     ap.add_argument("--base", required=True,
                     help="라틴·아이콘을 담당할 Nerd Font Mono ttf")
     ap.add_argument("--donor", required=True, help="RIDIBatang.otf")
+    ap.add_argument("--japanese", help="한자와 가나를 가져올 BIZUDMincho ttf. 일본어판에만 준다")
     ap.add_argument("--out", required=True)
     ap.add_argument("--font-version", required=True,
                     help="릴리스 버전 X.Y.Z. 글꼴 정보의 버전(nameID 5)과 head.fontRevision 에 들어간다")
@@ -53,7 +54,7 @@ def parse_args():
     return Options(base=args.base, donor=args.donor, out=args.out, font_version=args.font_version,
                    family=args.family, style=args.style, scale=args.scale, yshift=args.yshift,
                    shear_from_base=args.shear_from_base, shear_pivot=args.shear_pivot,
-                   weight=weight, max_err=args.max_err)
+                   weight=weight, max_err=args.max_err, japanese=args.japanese)
 
 
 def main():

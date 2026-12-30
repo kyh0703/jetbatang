@@ -36,11 +36,11 @@ def make_composite(src, offsets):
     return g
 
 
-def outline(dglyph, tf, max_err):
-    """donor 의 CFF 글리프를 tf 로 옮긴 TrueType 글리프로 만든다."""
+def outline(dglyph, tf, max_err, reverse=True):
+    """donor 글리프를 tf 로 옮긴 TrueType 글리프로 만든다. donor 가 TrueType 이면 reverse 를 끈다."""
     ttpen = TTGlyphPen(None)
     # CFF 와 glyf 는 외곽선 방향이 반대라 reverse_direction 이 필요하다.
-    dglyph.draw(TransformPen(Cu2QuPen(ttpen, max_err, reverse_direction=True), tf))
+    dglyph.draw(TransformPen(Cu2QuPen(ttpen, max_err, reverse_direction=reverse), tf))
     return ttpen.glyph()
 
 

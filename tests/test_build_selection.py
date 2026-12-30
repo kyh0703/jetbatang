@@ -59,6 +59,12 @@ class BuildSelectionTest(unittest.TestCase):
         script = (self.root / "build.sh").read_text()
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         script = re.sub(r'(?m)^NERD_PINNED_SHA256="[0-9a-f]+"$', f'NERD_PINNED_SHA256="{digest}"', script)
+        for weight in ("Regular", "Bold"):
+            mincho = fixtures / f"BIZUDMincho-{weight}.ttf"
+            mincho.write_bytes(weight.encode())
+            digest = hashlib.sha256(mincho.read_bytes()).hexdigest()
+            script = re.sub(rf'(?m)^BIZ_{weight.upper()}_SHA256="[0-9a-f]+"$',
+                            f'BIZ_{weight.upper()}_SHA256="{digest}"', script)
         (self.root / "build.sh").write_text(script)
 
         commands = self.root / "bin"
@@ -91,7 +97,7 @@ class BuildSelectionTest(unittest.TestCase):
             out.write_bytes(b"opaque font build fixture")
             """))
         self.env = dict(os.environ)
-        for name in ("OUT_DIR", "JETBATANG_FONTS", "SOURCE_DATE_EPOCH", "FAIL_SUFFIX", "NERD_VERSION",
+        for name in ("OUT_DIR", "JETBATANG_FONTS", "SOURCE_DATE_EPOCH", "FAIL_SUFFIX", "JAPANESE", "NERD_VERSION",
                      "NERD_FAMILY", "BASE_PREFIX", "FAMILY", "SCALE", "YSHIFT", "EMBOLDEN_SCALE"):
             self.env.pop(name, None)
         self.env.update(VERSION="1.7.0", JOBS="1", PATH=os.pathsep.join(
@@ -205,6 +211,25 @@ class BuildSelectionTest(unittest.TestCase):
         info = release.verify_manifest(self.root, fonts_dir="build/preview-fonts")
         self.assertEqual(list(info["fonts"]), release.font_files())
         self.assert_release_unchanged(before)
+
+    def test_japanese_edition_builds_four_styles_apart_from_the_release(self):
+        before = self.protect_release_output()
+        self.assert_success(self.build(JAPANESE="1"))
+        self.assertEqual(sorted(path.name for path in (self.root / "fonts-jp").iterdir()),
+                         ["JetBatangJPNF-Bold.ttf", "JetBatangJPNF-BoldItalic.ttf",
+                          "JetBatangJPNF-Italic.ttf", "JetBatangJPNF-Regular.ttf"])
+        self.assert_release_unchanged(before)
+
+    def test_japanese_edition_refuses_a_weight_biz_udmincho_lacks_before_downloads(self):
+        result = self.build("Regular", "Thin", JAPANESE="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Thin", result.stderr)
+        self.assertFalse((self.root / "download-attempted").exists())
+        self.assertFalse((self.root / "build" / "preview-fonts").exists())
+
+    def test_basic_edition_does_not_download_biz_udmincho(self):
+        self.assert_success(self.build("Regular"))
+        self.assertEqual(list((self.root / "build").glob("BIZUDMincho*")), [])
 
     def test_invalid_epoch_fails_before_downloads(self):
         result = self.build("Thin", SOURCE_DATE_EPOCH="not-an-epoch")

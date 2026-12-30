@@ -56,15 +56,17 @@ def set_name(font, nid, value):
     font["name"].setName(value, nid, 1, 0, 0)       # Mac
 
 
-def set_os2(base):
+def set_os2(base, japanese=False):
     """한글을 쓸 수 있는 폰트라고 Windows 에 알린다. 유니코드 범위를 다시 세지 못하면 한글 범위 없이
     나가므로 멈춘다."""
     os2 = base["OS/2"]
     os2.recalcUnicodeRanges(base)
     os2.ulCodePageRange1 |= (1 << 19) | (1 << 21)   # 949 Wansung / 1361 Johab
+    if japanese:
+        os2.ulCodePageRange1 |= 1 << 17
 
 
-def set_names(base, donor, family, style, font_version):
+def set_names(base, donor, family, style, font_version, japanese=None):
     """이름 테이블, 판 번호, 제조사 ID 를 새로 쓴다.
 
     원본의 이름·상표 기록은 통째로 버리고 새로 쓴다.
@@ -73,6 +75,7 @@ def set_names(base, donor, family, style, font_version):
     copyright_ = " | ".join(filter(None, [
         f"Latin & icons: {get_name(base, 0)}",
         f"Hangul: {get_name(donor, 0)}",
+        f"Kanji & kana: {get_name(japanese, 0)}" if japanese else None,
         "Merged derivative, SIL Open Font License 1.1.",
     ]))
     fam1, sub2 = legacy_names(family, style)

@@ -6,11 +6,16 @@ cd "$(dirname "$0")"
 
 # 빌드 값과 그 기본값. 환경 변수로 바꿀 수 있다. 릴리스는 기본값으로 만든다. 기본값과 다른 값은
 # 빌드 기록에 남아 package.sh 가 알린다.
+JAPANESE="${JAPANESE:-}"
+default_family="JetBatang NF" OUT_PREFIX="JetBatangNF"
+if [ -n "$JAPANESE" ]; then
+  default_family="JetBatang JP NF" OUT_PREFIX="JetBatangJPNF"
+fi
 DEFAULTS=(
   "NERD_VERSION=v3.5.1"
   "NERD_FAMILY=JetBrainsMono"
   "BASE_PREFIX=JetBrainsMonoNerdFontMono"
-  "FAMILY=JetBatang NF"
+  "FAMILY=$default_family"
   "SCALE=1.00"
   "YSHIFT=60"
   "EMBOLDEN_SCALE=1.0"
@@ -28,6 +33,9 @@ done
 # NERD_PINNED, 이 해시를 함께 고친다. 다른 판이나 가족을 고르면 그 릴리스의 SHA-256.txt 로 본다.
 NERD_PINNED="v3.5.1/JetBrainsMono.zip"
 NERD_PINNED_SHA256="fab782a66f7d3019da64f6572db9fc5d3a4bcb19f9fa13e2d8a62e3693d6396e"
+BIZ_URL="https://raw.githubusercontent.com/googlefonts/morisawa-biz-ud-mincho/ef5ff4aa1e2906f43b50948bb8cd64e10577c634/fonts/ttf"
+BIZ_REGULAR_SHA256="468ee6d9b149ca144809e03841bf18740ecf014e055a00da6ecaf1aaf4165af2"
+BIZ_BOLD_SHA256="1f077f8f84c1e09d5c4acdd6828048180c2f733ae5ae13271f48cf01bee4ae83"
 # 글꼴 정보에 찍히는 릴리스 버전. 릴리스 태그(vX.Y.Z)와 같은 값을 매번 넘긴다. 기본값을 두면
 # 다음 릴리스에서 올리는 걸 잊어도 빌드가 돌아서, 다른 글꼴이 같은 버전으로 나간다.
 VERSION="${VERSION:-}"
@@ -101,23 +109,30 @@ except (OSError, TTLibError) as exc:
 if not cff:
     sys.exit(f"{sys.argv[1]} 가 CFF 외곽선 OpenType 이 아니에요. RIDIBatang 공식 OTF 를 넣으세요")' "$DONOR"
 
+AVAILABLE=("${VARIANTS[@]}")
+if [ -n "$JAPANESE" ]; then
+  AVAILABLE=()
+  for variant in "${VARIANTS[@]}"; do
+    case "${variant%%:*}" in Regular|Italic|Bold|BoldItalic) AVAILABLE+=("$variant");; esac
+  done
+fi
 # 모르는 접미사는 재료나 출력 파일을 건드리기 전에 거절한다.
 for suffix in "$@"; do
   known=false
-  for variant in "${VARIANTS[@]}"; do
+  for variant in "${AVAILABLE[@]}"; do
     if [ "$suffix" = "${variant%%:*}" ]; then known=true; break; fi
   done
   if ! "$known"; then
     printf '알 수 없는 글꼴 접미사: %s\n' "$suffix" >&2
     printf '사용 가능한 접미사:' >&2
-    printf ' %s' "${VARIANTS[@]%%:*}" >&2
+    printf ' %s' "${AVAILABLE[@]%%:*}" >&2
     printf '\n' >&2
     exit 1
   fi
 done
 # 요청 순서·중복과 관계없이 VARIANTS 순서를 지킨다.
 SELECTED=()
-for variant in "${VARIANTS[@]}"; do
+for variant in "${AVAILABLE[@]}"; do
   if [ "$#" -eq 0 ]; then
     SELECTED+=("$variant")
   else
@@ -126,7 +141,9 @@ for variant in "${VARIANTS[@]}"; do
     done
   fi
 done
-if [ "$#" -eq 0 ]; then
+if [ "$#" -eq 0 ] && [ -n "$JAPANESE" ]; then
+  OUT_DIR="${OUT_DIR:-fonts-jp}"
+elif [ "$#" -eq 0 ]; then
   OUT_DIR="${OUT_DIR:-fonts}"
 else
   OUT_DIR="${OUT_DIR:-build/preview-fonts}"
@@ -208,6 +225,11 @@ if ! base_ready; then
   echo "$nerd_source $nerd_sha256" > "$nerd_stamp"
 fi
 
+if [ -n "$JAPANESE" ]; then
+  fetch "BIZ UDMincho Regular" "$BIZ_URL/BIZUDMincho-Regular.ttf" build/BIZUDMincho-Regular.ttf "$BIZ_REGULAR_SHA256"
+  fetch "BIZ UDMincho Bold" "$BIZ_URL/BIZUDMincho-Bold.ttf" build/BIZUDMincho-Bold.ttf "$BIZ_BOLD_SHA256"
+fi
+
 # 한 종을 만들고 로그를 한 번에 찍는다. 동시에 도는 다른 종의 로그와 줄이 섞이지 않게 한다.
 build_one() {
   local suffix="${1%%:*}" rest="${1#*:}"
@@ -217,13 +239,19 @@ build_one() {
 
   local args=(--embolden="$embolden")
   case "$suffix" in *Italic) args+=(--shear-from-base);; esac
+  if [ -n "$JAPANESE" ]; then
+    case "$suffix" in
+      Bold*) args+=(--japanese=build/BIZUDMincho-Bold.ttf);;
+      *) args+=(--japanese=build/BIZUDMincho-Regular.ttf);;
+    esac
+  fi
 
   local log
   # 값은 --옵션=값 꼴로 넘긴다. 띄어 넘기면 argparse 가 -1e1 같은 음수를 옵션으로 읽는다.
   if log=$(python3 build.py \
       --base="build/$BASE_PREFIX-$suffix.ttf" \
       --donor="$DONOR" \
-      --out="$OUT_DIR/JetBatangNF-$suffix.ttf" \
+      --out="$OUT_DIR/$OUT_PREFIX-$suffix.ttf" \
       --family="$FAMILY" --style="$style" --font-version="$VERSION" \
       --scale="$SCALE" --yshift="$YSHIFT" "${args[@]}" 2>&1); then
     printf '==> %s\n%s\n' "$suffix" "$log"
@@ -233,7 +261,7 @@ build_one() {
   fi
 }
 export -f build_one
-export BASE_PREFIX DONOR FAMILY VERSION SCALE YSHIFT EMBOLDEN_SCALE OUT_DIR
+export BASE_PREFIX DONOR FAMILY VERSION SCALE YSHIFT EMBOLDEN_SCALE OUT_DIR OUT_PREFIX JAPANESE
 
 # 빌드가 도중에 멈추면 예전 기록이 새 파일과 섞여 남지 않게 먼저 지운다.
 python3 -c 'import pathlib, sys; from jetbatang.release import MANIFEST

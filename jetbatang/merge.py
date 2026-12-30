@@ -12,6 +12,7 @@ from fontTools.ttLib import TTFont
 
 from .charset import ALIASES, BASE_ALIASES, WIDEN, is_wide, ksx1001_symbols
 from .checkmarks import add_check_marks
+from .japanese import add_japanese, replaced_characters
 from .kana import combining_kana, small_kana, spacing_marks, voiced_kana
 from .layout import Grid, SymbolCell, fit_cell
 from .metadata import set_names, set_os2
@@ -96,6 +97,7 @@ class Options:
     shear_pivot: float      # 기울임 회전축 높이(em 비율)
     weight: Weight
     max_err: float          # 곡선 변환 허용오차(em 비율)
+    japanese: str = None
 
 
 class Source(NamedTuple):
@@ -258,6 +260,10 @@ def build_font(options):
 
     merge = Merge(base)
     sources = donor_sources(donor, base, grid, weight)
+    japanese = TTFont(options.japanese) if options.japanese else None
+    if japanese:
+        for cp in replaced_characters(japanese):
+            sources.pop(cp, None)
     done = add_donor_glyphs(merge, weight, sources, options.max_err * grid.upem)
     print(f"  한글 등 {len(merge.added)}자 추가, {done.skipped}자 건너뜀")
     if done.skipped:
@@ -270,6 +276,9 @@ def build_font(options):
               + (f", 그대로 둠: {''.join(done.kept)}" if done.kept else ""))
     if weight.emboldens:
         merge_overlaps(merge, done.layered)
+    if japanese:
+        count = add_japanese(merge, japanese, options, options.max_err * grid.upem)
+        print(f"  한자·가나 등 {count}자를 BIZ UDMincho 로 넣음")
     add_widened(merge, grid.wide)
     add_check_marks(merge)
     add_base_aliases(merge)
@@ -279,8 +288,8 @@ def build_font(options):
 
     add_nfd_substitutions(base)
     mark_combining(base, merge.added)
-    set_os2(base)
-    set_names(base, donor, options.family, options.style, options.font_version)
+    set_os2(base, japanese is not None)
+    set_names(base, donor, options.family, options.style, options.font_version, japanese)
 
     base.save(options.out)
     print(f"  저장: {options.out}")

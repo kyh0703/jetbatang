@@ -211,13 +211,34 @@ NFD 를 지원하고, 호환 자모 `ㄱㅏ` 는 조합하지 않아요. 원본�
 베이스 `□` 는 굵기와 관계없이 같은 상자라 `☐ ☑ ☒` 의 상자도 모든 굵기에서 같아요. 이탤릭에서도 베이스
 `✓ ✗ □` 처럼 세워 둬요. `jetbatang/checkmarks.py` 에 있어요.
 
+## JAPANESE EDITION
+
+한자가 없는 기본판과 달리, 일본어판 `JetBatang JP NF` 는 한자와 가나를 모두
+[BIZ UDMincho](https://github.com/googlefonts/morisawa-biz-ud-mincho) 로 그려요. 화면에서 읽기 쉽게 가로획을 굵게 만든
+명조라서, 일본어 문장이 한 글꼴로 이어져요. 한글·라틴·아이콘은 기본판과 같고, 가족 이름이 달라서 함께 설치할 수 있어요.
+
+- Regular·Italic·Bold·BoldItalic 네 종이에요. BIZ UDMincho 가 Regular 와 Bold 두 굵기뿐이에요.
+- JIS X 0208 한자 6,355자를 포함해 한자 약 1만 자와 가나, 일본어 문장부호, 전각 영숫자, 반각 가타카나가 들어 있어요.
+- 획은 한글 굵기에 맞춰 Regular 는 조금 불리고 Bold 는 조금 깎아요. 양은 `jetbatang/japanese.py` 의
+  `HANGUL_WEIGHT_CHANGE` 에 있어요.
+- 한자는 일본식 자형이에요. KS X 1001 한자 4,888자 가운데 395자는 없어요. 앱이 다른 글꼴로 그려요.
+
+릴리스와 `install-windows.ps1` 에는 아직 들어 있지 않아서 직접 빌드해 설치해야 해요. 결과는 `fonts-jp/` 에 나와요.
+한자 획을 하나씩 다듬어서 8코어 16스레드에서 20분쯤 걸려요.
+
+```sh
+VERSION=1.9.1 JAPANESE=1 ./build.sh
+python3 -m unittest tests.test_japanese
+```
+
 ## LIMITATIONS
 
 - 13px 아래에서는 굵은 쪽 한글의 속공간이 메워져요. `뷁` 같은 글자부터 뭉개지기 시작해요.
 - Thin·ThinItalic·ExtraLight 에서 `퐪` `퐬` `㎯` 처럼 획이 아주 가늘게 이어진 글자 열세 자는 조금만 깎아도
   획이 끊기거나 속공간이 터져서 Regular 굵기 그대로예요. ExtraLightItalic 은 `㎯` 한 자이고, Light·LightItalic 은 없어요.
-- 한자가 없어요. 원본인 RIDIBatang 에 한자 글리프가 없어서예요.
-- 가나 중 `ゝ ゞ ヽ ヾ ゟ ゠ ヿ` 일곱 자가 빠져 있어요. RIDIBatang 에 만들 재료가 되는 글자가 없어요.
+- 기본판에는 한자가 없어요. 원본인 RIDIBatang 에 한자 글리프가 없어서예요. 한자가 필요하면 일본어판을 쓰세요.
+- 기본판에는 가나 중 `ゝ ゞ ヽ ヾ ゟ ゠ ヿ` 일곱 자가 빠져 있어요. RIDIBatang 에 만들 재료가 되는 글자가 없어요.
+  일본어판에는 모두 있어요.
 - 옛한글 자모는 지원하지 않아요. NFD 조합에는 OpenType 조합을 처리하는 렌더러가 필요해요.
   글자를 하나씩 따로 그리는 앱에서는 글꼴만으로 자모를 완성형으로 묶을 수 없어요.
 - KS X 1001 의 라틴 글자 `Ĳ ĳ ⁿ ː` 는 명조로 그리면 베이스 라틴 옆에서 튀어서 넣지 않았어요.
@@ -373,3 +394,4 @@ Apache 2.0 이고, 나머지는 MIT·OFL 1.1·Unlicense 예요. 묶음마다의 
 - **JetBrains Mono**, Copyright 2020 The JetBrains Mono Project Authors
 - **Nerd Fonts**, Ryan L McIntyre and contributors
 - **RIDIBatang**, Copyright (c) 2019 RIDI & Sandoll, 산돌 디자인
+- **BIZ UDMincho** (일본어판), Copyright 2022 The BIZ UDMincho Project Authors
