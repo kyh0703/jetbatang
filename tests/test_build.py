@@ -176,7 +176,7 @@ class WeightTest(unittest.TestCase):
 
     @unittest.skipUnless(REGULAR.exists(), "Regular 빌드 결과가 없어요")
     def test_horizontal_strokes_follow_the_vertical_weight_rule(self):
-        # 가로획은 불릴 때 가로 증가량의 0.4 배, 깎을 때 0.8 배만큼 바뀐다(README). 위아래로 반씩, 정수로
+        # 가로획은 불릴 때 가로 증가량의 0.4 배, 깎을 때 0.8 배만큼 바뀐다(jetbatang/weight.py). 위아래로 반씩, 정수로
         # 반올림해 옮긴다. 이 비율이 빠지면 Thin 의 가로획이 세로획보다 굵어지고, Bold 의 가로획은 흐려진다.
         def bar(path):
             font = TTFont(path)
@@ -411,7 +411,7 @@ class CoverageTest(unittest.TestCase):
 
 @unittest.skipUnless(BUILT, f"{FONTS} 에 빌드 결과가 없어요. ./build.sh 를 먼저 돌리세요")
 class NameTest(unittest.TestCase):
-    # README WEIGHTS 표의 'GDI 방식 앱의 가족 이름'. Bold 만 RIBBI 의 Bold 칸을 쓴다.
+    # README '사용' 표의 'GDI 방식 앱의 가족 이름'. Bold 만 RIBBI 의 Bold 칸을 쓴다.
     GDI_FAMILY = {"Thin": "JetBatang NF Thin", "ExtraLight": "JetBatang NF ExtraLight",
                   "Light": "JetBatang NF Light", "Regular": "JetBatang NF", "Medium": "JetBatang NF Medium",
                   "SemiBold": "JetBatang NF SemiBold", "Bold": "JetBatang NF", "ExtraBold": "JetBatang NF ExtraBold"}
